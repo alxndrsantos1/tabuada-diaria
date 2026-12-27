@@ -1,20 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CheckCircle2,
+  ArrowLeft,
   Delete,
-  Flame,
-  Grid2x2,
-  Keyboard,
-  Lightbulb,
   RotateCcw,
-  Sparkles,
-  Timer,
-  Trophy,
   Volume2,
   VolumeX,
-  X,
-  XCircle,
-  Zap,
 } from 'lucide-react';
 import {
   type CompletedSessionSummary,
@@ -108,7 +98,6 @@ export function PracticeArena({
     return initial;
   });
 
-  // Finalize session once
   const finishSession = useCallback(
     (finalAttempts: AnswerAttemptLog[], finalBestCombo: number) => {
       if (hasFinishedRef.current) return;
@@ -130,7 +119,6 @@ export function PracticeArena({
     [activeTables, completeSession, isTimeAttack, mode, profile.soundEnabled]
   );
 
-  // 60s Time Attack Countdown
   useEffect(() => {
     if (!isTimeAttack || summary) return;
     const interval = window.setInterval(() => {
@@ -238,7 +226,7 @@ export function PracticeArena({
         playCorrectSound(nextCombo, profile.soundEnabled);
         const gainedXp = responseTimeMs <= 2200 ? 6 : 4;
         setFloatingXp(gainedXp);
-        setTimeout(() => setFloatingXp(null), 650);
+        setTimeout(() => setFloatingXp(null), 600);
 
         if (isTimeAttack) {
           advanceToNextQuestion(
@@ -261,12 +249,11 @@ export function PracticeArena({
               updatedAttempts,
               nextBestCombo
             );
-          }, 360);
+          }, 320);
         }
       } else {
         playWrongSound(profile.soundEnabled);
         if (isTimeAttack) {
-          // Brief red shake without blocking the 60s clock
           setFeedback({
             isCorrect: false,
             givenAnswer: givenNumber,
@@ -280,7 +267,7 @@ export function PracticeArena({
               updatedAttempts,
               nextBestCombo
             );
-          }, 420);
+          }, 380);
         } else {
           setFeedback({
             isCorrect: false,
@@ -314,7 +301,6 @@ export function PracticeArena({
       setTypedValue((prev) => {
         if (prev.length >= 3) return prev;
         const next = prev === '0' ? digit : prev + digit;
-        // Auto-submit in Time Attack when exact answer digits match for lightning speed!
         if (isTimeAttack && Number(next) === currentQuestion.answer) {
           setTimeout(() => submitNumericAnswer(Number(next)), 0);
         }
@@ -339,7 +325,6 @@ export function PracticeArena({
     );
   }, [advanceToNextQuestion, completedMainCount, feedback, isTimeAttack, retryQueue]);
 
-  // Physical Keyboard Support
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (summary) return;
@@ -395,90 +380,95 @@ export function PracticeArena({
     typedValue,
   ]);
 
-  // VICTORY / SUMMARY SCREEN
+  // EDITORIAL POST-SESSION SCORECARD
   if (summary) {
     const { session } = summary;
     const avgSec = (session.avgResponseMs / 1000).toFixed(1).replace('.', ',');
 
     return (
-      <div className="min-h-dvh bg-slate-50 flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-3xl border-2 border-slate-200 p-6 sm:p-7 shadow-sm animate-pop">
-          <div className="flex flex-col items-center text-center">
-            <div className="w-20 h-20 rounded-3xl bg-amber-100 border-b-4 border-amber-300 flex items-center justify-center mb-4">
-              <Trophy className="w-11 h-11 text-amber-500 fill-amber-400" />
+      <div className="min-h-dvh bg-[#F4F1EA] flex flex-col items-center justify-center p-4">
+        <div className="max-w-md w-full surface-card rounded-2xl p-6 sm:p-8 animate-pop">
+          <div className="border-b border-[#ECE8DF] pb-5">
+            <div className="flex items-center justify-between text-xs text-[#6B665C]">
+              <span className="uppercase tracking-[0.08em] font-semibold">
+                Resumo da sessão
+              </span>
+              {summary.newTimeAttackRecord ? (
+                <span className="font-semibold text-[#E5532D]">
+                  Novo recorde pessoal
+                </span>
+              ) : summary.dailyGoalJustCompleted ? (
+                <span className="font-semibold text-[#1B8A5A]">
+                  Meta diária atingida
+                </span>
+              ) : (
+                <span className="font-math">
+                  {summary.todayAnswered}/{summary.dailyGoalTarget} hoje
+                </span>
+              )}
             </div>
 
-            {summary.newTimeAttackRecord && (
-              <span className="mb-2 px-3 py-1 rounded-full bg-amber-400 text-amber-950 font-black text-xs uppercase tracking-wider">
-                ⚡ Novo Recorde de 60s!
-              </span>
-            )}
-            {summary.dailyGoalJustCompleted && (
-              <span className="mb-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs uppercase tracking-wider">
-                🎯 Meta Diária Concluída (+30 XP Bônus!)
-              </span>
-            )}
-
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-800">
-              {isTimeAttack ? 'Tempo Esgotado!' : 'Treino Concluído!'}
+            <h1 className="text-2xl font-bold text-[#181715] tracking-tight mt-2">
+              {isTimeAttack ? 'Tempo encerrado.' : 'Sessão concluída.'}
             </h1>
-            <p className="text-sm font-bold text-slate-500 mt-1">
+            <p className="text-sm text-[#6B665C] mt-1">
               {summary.streakIncremented
-                ? `Sua ofensiva subiu para ${summary.activeStreak} dia(s)! 🔥`
-                : `Progresso diário: ${summary.todayAnswered}/${summary.dailyGoalTarget} questões hoje`}
+                ? `Sequência diária atualizada para ${summary.activeStreak} ${
+                    summary.activeStreak === 1 ? 'dia' : 'dias'
+                  }.`
+                : `${session.correctCount} acertos em ${session.questionsTotal} questões respondidas.`}
             </p>
           </div>
 
-          {/* 4 Gamified Stat Boxes */}
-          <div className="grid grid-cols-2 gap-3 mt-6">
-            <div className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-3.5 text-center">
-              <span className="text-[11px] font-extrabold uppercase text-amber-700 block">
-                XP Ganho
+          {/* Clean 2x2 Architectural Metrics Grid */}
+          <div className="grid grid-cols-2 divide-x divide-y divide-[#ECE8DF] border-b border-[#ECE8DF]">
+            <div className="py-4 pr-4">
+              <span className="text-[11px] uppercase tracking-wider text-[#8C867B] block">
+                {isTimeAttack ? 'Acertos (60s)' : 'Precisão'}
               </span>
-              <span className="text-2xl font-black text-amber-600 flex items-center justify-center gap-1 mt-0.5">
-                <Zap className="w-5 h-5 fill-amber-400" />+{session.xpEarned}
-              </span>
-            </div>
-
-            <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-3.5 text-center">
-              <span className="text-[11px] font-extrabold uppercase text-emerald-700 block">
-                {isTimeAttack ? 'Acertos em 60s' : 'Precisão'}
-              </span>
-              <span className="text-2xl font-black text-emerald-600 block mt-0.5">
+              <span className="font-math text-2xl font-bold text-[#181715] mt-1 block">
                 {isTimeAttack ? session.correctCount : `${session.accuracyPct}%`}
               </span>
             </div>
 
-            <div className="rounded-2xl border-2 border-sky-200 bg-sky-50 p-3.5 text-center">
-              <span className="text-[11px] font-extrabold uppercase text-sky-700 block">
-                Tempo Médio
+            <div className="py-4 pl-4">
+              <span className="text-[11px] uppercase tracking-wider text-[#8C867B] block">
+                Tempo médio
               </span>
-              <span className="text-2xl font-black text-sky-600 block mt-0.5">
+              <span className="font-math text-2xl font-bold text-[#181715] mt-1 block">
                 {avgSec}s
               </span>
             </div>
 
-            <div className="rounded-2xl border-2 border-orange-200 bg-orange-50 p-3.5 text-center">
-              <span className="text-[11px] font-extrabold uppercase text-orange-700 block">
-                Melhor Combo
+            <div className="py-4 pr-4">
+              <span className="text-[11px] uppercase tracking-wider text-[#8C867B] block">
+                Maior sequência
               </span>
-              <span className="text-2xl font-black text-orange-600 flex items-center justify-center gap-1 mt-0.5">
-                <Flame className="w-5 h-5 fill-orange-500" />
-                {bestCombo}x
+              <span className="font-math text-2xl font-bold text-[#181715] mt-1 block">
+                {bestCombo}×
+              </span>
+            </div>
+
+            <div className="py-4 pl-4">
+              <span className="text-[11px] uppercase tracking-wider text-[#8C867B] block">
+                Experiência
+              </span>
+              <span className="font-math text-2xl font-bold text-[#1B8A5A] mt-1 block">
+                +{session.xpEarned} XP
               </span>
             </div>
           </div>
 
           {summary.missedFacts.length > 0 && (
-            <div className="mt-5 p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200">
-              <span className="text-xs font-extrabold uppercase text-slate-400 block mb-2">
-                Reforçadas na repetição inteligente:
+            <div className="mt-5">
+              <span className="text-[11px] uppercase tracking-[0.08em] font-semibold text-[#8C867B] block mb-2">
+                Incluídas para reforço futuro
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {summary.missedFacts.map((m) => (
                   <span
                     key={`${m.factorA}x${m.factorB}`}
-                    className="px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-700"
+                    className="font-math px-2.5 py-1 rounded-md bg-[#F4F1EA] border border-[#E2DDD2] text-xs font-semibold text-[#181715]"
                   >
                     {m.factorA} × {m.factorB} = {m.answer}
                   </span>
@@ -487,21 +477,21 @@ export function PracticeArena({
             </div>
           )}
 
-          <div className="mt-6 space-y-2.5">
+          <div className="mt-6 flex flex-col gap-2.5">
             <button
               type="button"
               onClick={() => onRestart(mode, customTables)}
-              className="w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-[#58CC02] border-b-4 border-[#46A302] hover:brightness-105 active:border-b-0 active:translate-y-1 text-white font-black text-sm uppercase tracking-wide transition-all"
+              className="btn-terracotta w-full flex items-center justify-center gap-2 py-3 px-5 rounded-xl font-semibold text-sm"
             >
               <RotateCcw className="w-4 h-4" />
-              Treinar Novamente
+              Nova sessão
             </button>
             <button
               type="button"
               onClick={onExit}
-              className="w-full py-3.5 px-5 rounded-2xl bg-white border-2 border-slate-200 border-b-4 hover:bg-slate-50 active:border-b-2 active:translate-y-0.5 text-slate-700 font-black text-sm uppercase tracking-wide transition-all"
+              className="keycap w-full py-3 px-5 rounded-xl text-[#181715] font-semibold text-sm"
             >
-              Voltar ao Painel
+              Voltar ao painel
             </button>
           </div>
         </div>
@@ -509,7 +499,6 @@ export function PracticeArena({
     );
   }
 
-  // PROGRESS CALCULATION
   const lessonProgressPct = isTimeAttack
     ? Math.round((secondsLeft / TIME_ATTACK_SECONDS) * 100)
     : Math.min(
@@ -521,162 +510,160 @@ export function PracticeArena({
         )
       );
 
-  const reasonBadge = isRetryQuestion
-    ? { text: 'Revisão do Erro 🔄', cls: 'bg-rose-100 text-rose-700' }
+  const stageLabel = isRetryQuestion
+    ? { text: 'Correção', dot: 'bg-[#E5532D]' }
     : isTimeAttack
-    ? { text: 'Contra o Relógio ⚡', cls: 'bg-amber-100 text-amber-800' }
+    ? { text: '60 segundos', dot: 'bg-[#E5532D]' }
     : currentQuestion.reason === 'weak'
-    ? { text: 'Ponto Fraco 🎯', cls: 'bg-rose-100 text-rose-700' }
+    ? { text: 'Ponto de atenção', dot: 'bg-[#E5532D]' }
     : currentQuestion.reason === 'new'
-    ? { text: 'Conta Nova ✨', cls: 'bg-sky-100 text-sky-700' }
-    : { text: 'Fixação 🧠', cls: 'bg-emerald-100 text-emerald-700' };
+    ? { text: 'Nova conta', dot: 'bg-[#181715]' }
+    : { text: 'Fixação', dot: 'bg-[#1B8A5A]' };
 
   const correctCountSoFar = attempts.filter((a) => a.isCorrect).length;
+  const formattedClock = `00:${String(secondsLeft).padStart(2, '0')}`;
 
   return (
-    <div className="min-h-dvh bg-slate-50 flex flex-col justify-between select-none">
-      {/* TOP BAR */}
-      <div className="max-w-xl w-full mx-auto px-4 pt-4 pb-2 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onExit}
-          aria-label="Sair do treino"
-          className="p-2 rounded-xl text-slate-400 hover:bg-slate-200/60 hover:text-slate-600 transition-colors"
-        >
-          <X className="w-6 h-6" />
-        </button>
-
-        {/* Progress or Timer Bar */}
-        <div className="flex-1 h-4 bg-slate-200 rounded-full overflow-hidden p-0.5">
-          <div
-            className={`h-full rounded-full transition-all duration-300 ${
-              isTimeAttack
-                ? secondsLeft <= 10
-                  ? 'bg-rose-500'
-                  : secondsLeft <= 20
-                  ? 'bg-amber-400'
-                  : 'bg-[#58CC02]'
-                : 'bg-[#58CC02]'
-            }`}
-            style={{ width: `${Math.max(4, lessonProgressPct)}%` }}
-          />
-        </div>
-
-        {/* Right Metric: Timer or Question Counter */}
-        {isTimeAttack ? (
-          <div
-            className={`flex items-center gap-1 px-3 py-1 rounded-xl font-black text-sm ${
-              secondsLeft <= 10
-                ? 'bg-rose-100 text-rose-600 animate-pulse'
-                : 'bg-amber-100 text-amber-800'
-            }`}
+    <div className="min-h-dvh bg-[#F4F1EA] bg-math-grid flex flex-col justify-between select-none">
+      {/* PRECISION TOP BAR */}
+      <header className="bg-[#F4F1EA]/90 backdrop-blur-xs border-b border-[#E2DDD2]">
+        <div className="max-w-xl w-full mx-auto px-4 h-14 flex items-center gap-4">
+          <button
+            type="button"
+            onClick={onExit}
+            aria-label="Sair do treino"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-[#E2DDD2] hover:border-[#CEC7B8] text-xs font-semibold text-[#181715] transition-colors"
           >
-            <Timer className="w-4 h-4" />
-            {secondsLeft}s
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Sair</span>
+          </button>
+
+          {/* Hairline progress meter */}
+          <div className="flex-1 h-1.5 bg-[#E2DDD2] rounded-full overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-300 ${
+                isTimeAttack && secondsLeft <= 10
+                  ? 'bg-[#E5532D]'
+                  : 'bg-[#181715]'
+              }`}
+              style={{ width: `${Math.max(3, lessonProgressPct)}%` }}
+            />
           </div>
-        ) : (
-          <span className="text-xs font-black text-slate-500 tabular-nums">
-            {Math.min(completedMainCount, LESSON_TARGET_QUESTIONS)}/{LESSON_TARGET_QUESTIONS}
-          </span>
-        )}
 
-        <button
-          type="button"
-          onClick={() => updatePreferences({ soundEnabled: !profile.soundEnabled })}
-          className="p-2 rounded-xl text-slate-400 hover:bg-slate-200/60"
-        >
-          {profile.soundEnabled ? (
-            <Volume2 className="w-5 h-5 text-slate-600" />
-          ) : (
-            <VolumeX className="w-5 h-5 text-slate-400" />
-          )}
-        </button>
-      </div>
-
-      {/* QUESTION ARENA */}
-      <div className="max-w-md w-full mx-auto px-4 flex-1 flex flex-col justify-center py-2">
-        {/* Status row: Reason badge + Combo + Input mode toggle */}
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <span
-            className={`px-3 py-1 rounded-xl text-xs font-extrabold ${reasonBadge.cls}`}
-          >
-            {reasonBadge.text}
-          </span>
-
-          <div className="flex items-center gap-2">
-            {isTimeAttack && (
-              <span className="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-black">
-                ✓ {correctCountSoFar}
-              </span>
-            )}
-            {combo >= 2 && (
-              <span className="px-2.5 py-1 rounded-xl bg-orange-100 text-orange-600 text-xs font-black flex items-center gap-1 animate-pop">
-                <Flame className="w-3.5 h-3.5 fill-orange-500" />
-                {combo}x
-              </span>
-            )}
-
-            <button
-              type="button"
-              onClick={() =>
-                setInputMethod((m) => (m === 'numpad' ? 'choices' : 'numpad'))
-              }
-              title={
-                inputMethod === 'numpad'
-                  ? 'Mudar para Múltipla Escolha'
-                  : 'Mudar para Teclado Numérico'
-              }
-              className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white border-2 border-slate-200 text-xs font-extrabold text-slate-600 hover:bg-slate-100"
+          {isTimeAttack ? (
+            <span
+              className={`font-math text-sm font-bold px-2.5 py-1 rounded-md border ${
+                secondsLeft <= 10
+                  ? 'bg-[#FDF3F0] border-[#EABFB3] text-[#C93B2B]'
+                  : 'bg-white border-[#E2DDD2] text-[#181715]'
+              }`}
             >
-              {inputMethod === 'numpad' ? (
-                <>
-                  <Grid2x2 className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">4 Opções</span>
-                </>
-              ) : (
-                <>
-                  <Keyboard className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Teclado</span>
-                </>
+              {formattedClock}
+            </span>
+          ) : (
+            <span className="font-math text-xs font-semibold text-[#6B665C]">
+              {String(Math.min(completedMainCount, LESSON_TARGET_QUESTIONS)).padStart(
+                2,
+                '0'
               )}
-            </button>
-          </div>
-        </div>
+              /{LESSON_TARGET_QUESTIONS}
+            </span>
+          )}
 
-        {/* Big Multiplication Card */}
+          <button
+            type="button"
+            onClick={() => updatePreferences({ soundEnabled: !profile.soundEnabled })}
+            aria-label={profile.soundEnabled ? 'Silenciar' : 'Ativar som'}
+            className="p-2 rounded-lg bg-white border border-[#E2DDD2] text-[#6B665C] hover:text-[#181715]"
+          >
+            {profile.soundEnabled ? (
+              <Volume2 className="w-3.5 h-3.5" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5 text-[#9C968B]" />
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* CENTRAL STAGE */}
+      <div className="max-w-md w-full mx-auto px-4 flex-1 flex flex-col justify-center py-4">
+        {/* Equation Card */}
         <div
-          className={`relative rounded-3xl bg-white border-2 p-6 sm:p-8 text-center shadow-xs transition-colors ${
+          className={`relative surface-card rounded-2xl p-6 sm:p-8 transition-colors ${
             feedback
               ? feedback.isCorrect
-                ? 'border-[#58CC02] bg-emerald-50/40 animate-pop'
-                : 'border-rose-400 bg-rose-50/40 animate-shake'
-              : 'border-slate-200'
+                ? '!border-[#1B8A5A] animate-pop'
+                : '!border-[#C93B2B] animate-shake'
+              : ''
           }`}
         >
+          {/* Card top meta */}
+          <div className="flex items-center justify-between gap-2 mb-6">
+            <div className="flex items-center gap-2">
+              <span className={`w-1.5 h-1.5 rounded-full ${stageLabel.dot}`} />
+              <span className="text-xs font-medium text-[#6B665C]">
+                {stageLabel.text}
+              </span>
+              {isTimeAttack && (
+                <span className="font-math text-xs font-semibold text-[#1B8A5A] ml-1">
+                  · {correctCountSoFar} certas
+                </span>
+              )}
+              {combo >= 3 && (
+                <span className="font-math text-xs font-semibold text-[#E5532D] ml-1">
+                  · {combo}× seguidas
+                </span>
+              )}
+            </div>
+
+            {/* Segmented Input Mode Switch */}
+            <div className="inline-flex rounded-lg bg-[#F4F1EA] p-0.5 border border-[#E2DDD2]">
+              <button
+                type="button"
+                onClick={() => setInputMethod('numpad')}
+                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all ${
+                  inputMethod === 'numpad'
+                    ? 'bg-white text-[#181715] shadow-2xs'
+                    : 'text-[#6B665C]'
+                }`}
+              >
+                Teclado
+              </button>
+              <button
+                type="button"
+                onClick={() => setInputMethod('choices')}
+                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all ${
+                  inputMethod === 'choices'
+                    ? 'bg-white text-[#181715] shadow-2xs'
+                    : 'text-[#6B665C]'
+                }`}
+              >
+                Opções
+              </button>
+            </div>
+          </div>
+
           {floatingXp !== null && (
-            <div className="absolute right-5 top-4 px-2.5 py-1 rounded-full bg-amber-400 text-amber-950 font-black text-xs animate-float-up">
+            <div className="font-math absolute right-6 top-14 text-xs font-bold text-[#1B8A5A] animate-float-up">
               +{floatingXp} XP
             </div>
           )}
 
-          <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">
-            Quanto é?
-          </p>
-
-          <div className="flex items-center justify-center gap-3 sm:gap-4 text-5xl sm:text-6xl font-black text-slate-800 tracking-tight">
+          {/* Architectural Equation Display */}
+          <div className="py-4 flex items-center justify-center gap-3 sm:gap-4 font-math text-5xl sm:text-6xl font-bold text-[#181715] tracking-tight">
             <span>{currentQuestion.factorA}</span>
-            <span className="text-[#58CC02]">×</span>
+            <span className="text-[#9C968B] font-normal">×</span>
             <span>{currentQuestion.factorB}</span>
-            <span className="text-slate-300">=</span>
+            <span className="text-[#9C968B] font-normal">=</span>
             <span
-              className={`min-w-20 px-3 py-1 rounded-2xl border-2 border-b-4 tabular-nums ${
+              className={`min-w-22 px-3 py-1 rounded-xl border-b-2 text-center transition-colors ${
                 feedback
                   ? feedback.isCorrect
-                    ? 'border-[#58CC02] bg-emerald-100 text-emerald-700'
-                    : 'border-rose-400 bg-rose-100 text-rose-700'
+                    ? 'bg-[#EAF6F0] border-[#1B8A5A] text-[#1B8A5A]'
+                    : 'bg-[#FDF3F0] border-[#C93B2B] text-[#C93B2B]'
                   : typedValue
-                  ? 'border-[#1CB0F6] bg-sky-50 text-[#0B84C4]'
-                  : 'border-slate-200 bg-slate-50 text-slate-300'
+                  ? 'bg-[#F4F1EA] border-[#181715] text-[#181715]'
+                  : 'bg-[#FAF8F4] border-[#D6D0C3] text-[#C5BFB2]'
               }`}
             >
               {feedback
@@ -688,124 +675,117 @@ export function PracticeArena({
           </div>
         </div>
 
-        {/* INPUT CONTROLS */}
-        <div className="mt-4">
-          {inputMethod === 'choices' ? (
-            <div className="grid grid-cols-2 gap-3">
-              {currentQuestion.choices.map((choice, idx) => {
-                const isSelectedWrong =
-                  feedback && !feedback.isCorrect && feedback.givenAnswer === choice;
-                const isActualCorrect =
-                  feedback && currentQuestion.answer === choice;
-
-                return (
-                  <button
-                    key={`${choice}-${idx}`}
-                    type="button"
-                    disabled={Boolean(feedback)}
-                    onClick={() => submitNumericAnswer(choice)}
-                    className={`relative py-5 px-4 rounded-2xl border-2 border-b-4 font-black text-3xl tabular-nums transition-all active:border-b-2 active:translate-y-0.5 ${
-                      isActualCorrect
-                        ? 'bg-[#58CC02] border-[#46A302] text-white'
-                        : isSelectedWrong
-                        ? 'bg-rose-500 border-rose-700 text-white'
-                        : 'bg-white border-slate-200 hover:border-[#1CB0F6] hover:bg-sky-50/40 text-slate-800'
-                    }`}
-                  >
-                    <span className="absolute top-2 left-3 text-[11px] font-bold text-slate-300">
-                      {idx + 1}
-                    </span>
-                    {choice}
-                  </button>
-                );
-              })}
+        {/* INLINE EXPLANATION WHEN WRONG (OR KEYPAD WHEN ANSWERING) */}
+        {feedback && !feedback.isCorrect && !isTimeAttack ? (
+          <div className="mt-4 rounded-2xl bg-[#FDF3F0] border border-[#E8BEB2] p-5 animate-pop">
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs uppercase tracking-[0.08em] font-semibold text-[#A13022]">
+                Resposta esperada
+              </span>
+              <span className="font-math text-xl font-bold text-[#181715]">
+                {currentQuestion.factorA} × {currentQuestion.factorB} ={' '}
+                {feedback.correctAnswer}
+              </span>
             </div>
-          ) : (
-            <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
-              {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
-                <button
-                  key={digit}
-                  type="button"
-                  disabled={Boolean(feedback)}
-                  onClick={() => handleDigitPress(digit)}
-                  className="py-3.5 sm:py-4 rounded-2xl bg-white border-2 border-slate-200 border-b-4 hover:bg-slate-50 active:border-b-2 active:translate-y-0.5 font-black text-2xl text-slate-800 transition-all"
-                >
-                  {digit}
-                </button>
-              ))}
 
-              <button
-                type="button"
-                disabled={Boolean(feedback) || typedValue.length === 0}
-                onClick={handleBackspace}
-                aria-label="Apagar"
-                className="py-3.5 sm:py-4 rounded-2xl bg-slate-100 border-2 border-slate-200 border-b-4 hover:bg-slate-200/70 active:border-b-2 active:translate-y-0.5 flex items-center justify-center text-slate-600 disabled:opacity-40 transition-all"
-              >
-                <Delete className="w-6 h-6" />
-              </button>
-
-              <button
-                type="button"
-                disabled={Boolean(feedback)}
-                onClick={() => handleDigitPress('0')}
-                className="py-3.5 sm:py-4 rounded-2xl bg-white border-2 border-slate-200 border-b-4 hover:bg-slate-50 active:border-b-2 active:translate-y-0.5 font-black text-2xl text-slate-800 transition-all"
-              >
-                0
-              </button>
-
-              <button
-                type="button"
-                disabled={Boolean(feedback) || typedValue.length === 0}
-                onClick={() => submitNumericAnswer(Number(typedValue))}
-                className="py-3.5 sm:py-4 rounded-2xl bg-[#58CC02] border-b-4 border-[#46A302] hover:brightness-105 active:border-b-0 active:translate-y-1 font-black text-base uppercase tracking-wide text-white disabled:opacity-40 transition-all"
-              >
-                OK
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* BOTTOM FEEDBACK BANNER FOR WRONG ANSWER IN LESSON MODES */}
-      {feedback && !feedback.isCorrect && !isTimeAttack ? (
-        <div className="bg-rose-100 border-t-2 border-rose-200 p-4 sm:p-5 animate-pop">
-          <div className="max-w-md mx-auto space-y-3">
-            <div className="flex items-start gap-3">
-              <XCircle className="w-7 h-7 text-rose-600 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-black text-rose-800 text-base">
-                  Resposta correta: {currentQuestion.factorA} ×{' '}
-                  {currentQuestion.factorB} = {feedback.correctAnswer}
-                </p>
-                <p className="text-xs sm:text-sm font-bold text-rose-700 mt-1 flex items-start gap-1.5">
-                  <Lightbulb className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
-                  <span>{feedback.hint}</span>
-                </p>
-              </div>
-            </div>
+            <p className="text-xs sm:text-sm text-[#5C3A33] mt-2.5 leading-relaxed border-l-2 border-[#C93B2B] pl-3">
+              {feedback.hint}
+            </p>
 
             <button
               type="button"
               onClick={handleContinueAfterWrong}
-              className="w-full py-3.5 rounded-2xl bg-[#FF4B4B] border-b-4 border-[#DF3636] text-white font-black text-sm uppercase tracking-wide hover:brightness-105 active:border-b-0 active:translate-y-1 transition-all"
+              className="btn-ink w-full mt-4 py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2"
             >
-              Entendi, Continuar
+              <span>Continuar</span>
+              <span className="font-math text-[11px] text-[#A39D91]">↵</span>
             </button>
           </div>
-        </div>
-      ) : feedback && feedback.isCorrect && !isTimeAttack ? (
-        <div className="bg-emerald-100 border-t-2 border-emerald-200 py-3 px-4">
-          <div className="max-w-md mx-auto flex items-center gap-2 text-emerald-800 font-black">
-            <CheckCircle2 className="w-6 h-6 text-[#58CC02]" />
-            <span>Mandou bem!</span>
-            <Sparkles className="w-4 h-4 text-amber-500 ml-auto" />
+        ) : (
+          <div className="mt-4">
+            {inputMethod === 'choices' ? (
+              <div className="grid grid-cols-2 gap-2.5">
+                {currentQuestion.choices.map((choice, idx) => {
+                  const isSelectedWrong =
+                    feedback && !feedback.isCorrect && feedback.givenAnswer === choice;
+                  const isActualCorrect =
+                    feedback && currentQuestion.answer === choice;
+
+                  return (
+                    <button
+                      key={`${choice}-${idx}`}
+                      type="button"
+                      disabled={Boolean(feedback)}
+                      onClick={() => submitNumericAnswer(choice)}
+                      className={`relative py-5 px-4 rounded-xl font-math font-bold text-2xl sm:text-3xl transition-all ${
+                        isActualCorrect
+                          ? 'bg-[#1B8A5A] text-white border border-[#157048]'
+                          : isSelectedWrong
+                          ? 'bg-[#C93B2B] text-white border border-[#A12D20]'
+                          : 'keycap text-[#181715]'
+                      }`}
+                    >
+                      <span className="absolute top-2 left-3 text-[10px] font-medium text-[#9C968B]">
+                        {idx + 1}
+                      </span>
+                      {choice}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="grid grid-cols-3 gap-2">
+                {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
+                  <button
+                    key={digit}
+                    type="button"
+                    disabled={Boolean(feedback)}
+                    onClick={() => handleDigitPress(digit)}
+                    className="keycap py-3.5 rounded-xl font-math font-semibold text-xl sm:text-2xl text-[#181715]"
+                  >
+                    {digit}
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  disabled={Boolean(feedback) || typedValue.length === 0}
+                  onClick={handleBackspace}
+                  aria-label="Apagar"
+                  className="keycap py-3.5 rounded-xl flex items-center justify-center text-[#6B665C] disabled:opacity-40"
+                >
+                  <Delete className="w-5 h-5" />
+                </button>
+
+                <button
+                  type="button"
+                  disabled={Boolean(feedback)}
+                  onClick={() => handleDigitPress('0')}
+                  className="keycap py-3.5 rounded-xl font-math font-semibold text-xl sm:text-2xl text-[#181715]"
+                >
+                  0
+                </button>
+
+                <button
+                  type="button"
+                  disabled={Boolean(feedback) || typedValue.length === 0}
+                  onClick={() => submitNumericAnswer(Number(typedValue))}
+                  className="btn-ink py-3.5 rounded-xl font-semibold text-sm tracking-wide disabled:opacity-35"
+                >
+                  Confirmar
+                </button>
+              </div>
+            )}
           </div>
-        </div>
-      ) : (
-        <div className="py-2 text-center text-[11px] font-bold text-slate-400">
-          Dica: no computador, você também pode digitar os números e apertar Enter.
-        </div>
-      )}
+        )}
+      </div>
+
+      {/* SUBTLE KEYBOARD FOOTER */}
+      <footer className="py-3 text-center text-[11px] text-[#8C867B]">
+        <span className="hidden sm:inline">
+          Atalhos: digite com as teclas numéricas · Enter confirma · Esc encerra
+        </span>
+      </footer>
     </div>
   );
 }

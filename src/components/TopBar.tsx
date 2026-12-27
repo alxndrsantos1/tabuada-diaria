@@ -1,9 +1,11 @@
-import { Cloud, Flame, RefreshCw, Volume2, VolumeX, Zap } from 'lucide-react';
+import { RefreshCw, Volume2, VolumeX } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { getLocalDateKey } from '../lib/engine';
+import type { AppTab } from './BottomNav';
 
 interface TopBarProps {
-  onOpenProfileTab: () => void;
+  activeTab: AppTab;
+  onSelectTab: (tab: AppTab) => void;
 }
 
 export function GoogleIcon({ className = 'w-4 h-4' }: { className?: string }) {
@@ -29,7 +31,13 @@ export function GoogleIcon({ className = 'w-4 h-4' }: { className?: string }) {
   );
 }
 
-export function TopBar({ onOpenProfileTab }: TopBarProps) {
+const NAV_ITEMS: Array<{ id: AppTab; label: string }> = [
+  { id: 'train', label: 'Treino' },
+  { id: 'map', label: 'Tábua' },
+  { id: 'history', label: 'Progresso' },
+];
+
+export function TopBar({ activeTab, onSelectTab }: TopBarProps) {
   const {
     state,
     user,
@@ -43,58 +51,72 @@ export function TopBar({ onOpenProfileTab }: TopBarProps) {
   const practicedToday = state.profile.lastPracticeDate === getLocalDateKey();
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-slate-200">
-      <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-        {/* Brand */}
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-[#58CC02] border-b-4 border-[#46A302] flex items-center justify-center text-white font-black text-xl shrink-0 shadow-xs">
-            ×
+    <header className="sticky top-0 z-30 bg-[#F4F1EA]/90 backdrop-blur-md border-b border-[#E2DDD2]">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-4">
+        {/* Left: Monogram & Wordmark */}
+        <button
+          type="button"
+          onClick={() => onSelectTab('train')}
+          className="flex items-center gap-2.5 text-left group"
+        >
+          <div className="w-8 h-8 rounded-lg bg-[#181715] flex items-center justify-center relative shrink-0">
+            <svg className="w-3.5 h-3.5 text-[#FAF8F4]" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M3 3L13 13M13 3L3 13"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="square"
+              />
+            </svg>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#E5532D] absolute top-1.5 right-1.5" />
           </div>
-          <div className="hidden sm:block leading-tight">
-            <span className="font-black text-lg text-slate-800 tracking-tight block">
-              Tabuada Diária
-            </span>
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-              Treino Mental
-            </span>
-          </div>
-        </div>
+          <span className="font-bold text-[15px] tracking-tight text-[#181715]">
+            Tabuada
+          </span>
+        </button>
 
-        {/* Gamified Counters + Auth */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Streak Pill */}
+        {/* Center: Desktop Integrated Navigation */}
+        <nav className="hidden sm:flex items-center bg-[#EAE5DC] p-1 rounded-xl border border-[#DDD7CA]">
+          {NAV_ITEMS.map((item) => {
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectTab(item.id)}
+                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  active
+                    ? 'bg-white text-[#181715] shadow-2xs'
+                    : 'text-[#6B665C] hover:text-[#181715]'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Right: Streak, Audio, Account */}
+        <div className="flex items-center gap-2">
+          {/* Minimal Streak Counter */}
           <button
             type="button"
-            onClick={onOpenProfileTab}
+            onClick={() => onSelectTab('history')}
             title={
               practicedToday
-                ? `Ofensiva ativa: ${activeStreak} dia(s) seguido(s)!`
-                : 'Pratique hoje para acender sua ofensiva!'
+                ? `Sequência ativa: ${activeStreak} dia(s)`
+                : 'Complete uma sessão hoje para manter a sequência'
             }
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 font-extrabold text-sm transition-transform active:scale-95 ${
-              practicedToday
-                ? 'bg-orange-50 border-orange-200 text-orange-600'
-                : 'bg-slate-100 border-slate-200 text-slate-500'
-            }`}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-[#E2DDD2] hover:border-[#CEC7B8] transition-colors"
           >
-            <Flame
-              className={`w-4 h-4 ${
-                practicedToday ? 'text-orange-500 fill-orange-500' : 'text-slate-400'
+            <span
+              className={`w-2 h-2 rounded-full ${
+                practicedToday ? 'bg-[#E5532D]' : 'bg-[#CEC7B8]'
               }`}
             />
-            <span>{activeStreak}</span>
-          </button>
-
-          {/* XP Pill */}
-          <button
-            type="button"
-            onClick={onOpenProfileTab}
-            title="Total de XP acumulado"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-amber-200 bg-amber-50 text-amber-700 font-extrabold text-sm transition-transform active:scale-95"
-          >
-            <Zap className="w-4 h-4 text-amber-500 fill-amber-400" />
-            <span>{state.profile.totalXp}</span>
-            <span className="hidden md:inline text-xs font-bold text-amber-600">XP</span>
+            <span className="font-math text-xs font-bold text-[#181715]">
+              {activeStreak}d
+            </span>
           </button>
 
           {/* Sound Toggle */}
@@ -103,55 +125,55 @@ export function TopBar({ onOpenProfileTab }: TopBarProps) {
             onClick={() =>
               updatePreferences({ soundEnabled: !state.profile.soundEnabled })
             }
-            aria-label={state.profile.soundEnabled ? 'Desativar sons' : 'Ativar sons'}
-            title={state.profile.soundEnabled ? 'Sons ativados' : 'Sons desativados'}
-            className="p-2 rounded-xl border-2 border-slate-200 bg-white text-slate-500 hover:bg-slate-50 active:translate-y-0.5 transition-all"
+            aria-label={state.profile.soundEnabled ? 'Silenciar' : 'Ativar som'}
+            title={state.profile.soundEnabled ? 'Som ativado' : 'Silencioso'}
+            className="p-2 rounded-lg bg-white border border-[#E2DDD2] hover:border-[#CEC7B8] text-[#6B665C] hover:text-[#181715] transition-colors"
           >
             {state.profile.soundEnabled ? (
-              <Volume2 className="w-4 h-4 text-slate-600" />
+              <Volume2 className="w-3.5 h-3.5" />
             ) : (
-              <VolumeX className="w-4 h-4 text-slate-400" />
+              <VolumeX className="w-3.5 h-3.5 text-[#9C968B]" />
             )}
           </button>
 
-          {/* Google Login / User Avatar */}
+          {/* Account */}
           {isAuthLoading ? (
-            <div className="h-9 w-24 rounded-xl bg-slate-100 animate-pulse" />
+            <div className="h-8 w-20 rounded-lg bg-[#E6E2D8] animate-pulse" />
           ) : user ? (
             <button
               type="button"
-              onClick={onOpenProfileTab}
-              className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-xl border-2 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-50 transition-all"
-              title="Progresso salvo na nuvem com Google"
+              onClick={() => onSelectTab('history')}
+              className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg bg-white border border-[#E2DDD2] hover:border-[#CEC7B8] transition-colors"
+              title="Conta sincronizada"
             >
               {state.profile.avatarUrl ? (
                 <img
                   src={state.profile.avatarUrl}
                   alt={state.profile.displayName}
-                  className="w-7 h-7 rounded-lg object-cover border border-emerald-300"
+                  className="w-5 h-5 rounded-md object-cover"
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <div className="w-7 h-7 rounded-lg bg-emerald-500 text-white font-black text-xs flex items-center justify-center">
+                <div className="w-5 h-5 rounded-md bg-[#181715] text-[#FAF8F4] font-bold text-[10px] flex items-center justify-center">
                   {state.profile.displayName.slice(0, 1).toUpperCase()}
                 </div>
               )}
-              <span className="hidden sm:inline text-xs font-extrabold text-emerald-800 max-w-24 truncate">
+              <span className="hidden md:inline text-xs font-semibold text-[#181715] max-w-24 truncate">
                 {state.profile.displayName.split(' ')[0]}
               </span>
               {isSyncing ? (
-                <RefreshCw className="w-3.5 h-3.5 text-emerald-600 animate-spin" />
+                <RefreshCw className="w-3 h-3 text-[#6B665C] animate-spin" />
               ) : (
-                <Cloud className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1B8A5A]" />
               )}
             </button>
           ) : (
             <button
               type="button"
               onClick={loginWithGoogle}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border-2 border-slate-200 border-b-4 hover:bg-slate-50 active:border-b-2 active:translate-y-0.5 font-extrabold text-xs sm:text-sm text-slate-700 transition-all"
+              className="keycap flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#181715]"
             >
-              <GoogleIcon className="w-4 h-4 shrink-0" />
+              <GoogleIcon className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">Entrar com Google</span>
               <span className="sm:hidden">Entrar</span>
             </button>

@@ -1,14 +1,4 @@
-import {
-  AlertTriangle,
-  Award,
-  Check,
-  Flame,
-  Play,
-  SlidersHorizontal,
-  Sparkles,
-  Timer,
-  Trophy,
-} from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
   factKey,
@@ -49,9 +39,7 @@ export function DashboardView({ onStartPractice }: DashboardViewProps) {
 
   const toggleTable = (num: number) => {
     const exists = profile.selectedTables.includes(num);
-    if (exists && profile.selectedTables.length === 1) {
-      return; // Keep at least 1 selected
-    }
+    if (exists && profile.selectedTables.length === 1) return;
     const next = exists
       ? profile.selectedTables.filter((n) => n !== num)
       : [...profile.selectedTables, num].sort((a, b) => a - b);
@@ -75,365 +63,366 @@ export function DashboardView({ onStartPractice }: DashboardViewProps) {
     return Math.round((score / maxTableNum) * 100);
   };
 
-  // SVG Ring calculation
-  const radius = 44;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (goalPct / 100) * circumference;
-
   return (
-    <div className="space-y-6 pb-8">
-      {/* HERO DAILY GOAL & STREAK CARD */}
-      <section className="rounded-3xl bg-white border-2 border-slate-200 p-5 sm:p-6 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          {/* Circular Daily Progress + Status */}
-          <div className="flex items-center gap-4 sm:gap-5">
-            <div className="relative w-26 h-26 shrink-0 flex items-center justify-center">
-              <svg className="w-26 h-26 -rotate-90" viewBox="0 0 108 108">
-                <circle
-                  cx="54"
-                  cy="54"
-                  r={radius}
-                  fill="none"
-                  stroke="#E2E8F0"
-                  strokeWidth="10"
-                />
-                <circle
-                  cx="54"
-                  cy="54"
-                  r={radius}
-                  fill="none"
-                  stroke={todayProgress.goalCompleted ? '#FFC800' : '#58CC02'}
-                  strokeWidth="10"
-                  strokeLinecap="round"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={strokeDashoffset}
-                  className="transition-all duration-700 ease-out"
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                {todayProgress.goalCompleted ? (
-                  <Trophy className="w-7 h-7 text-amber-500 fill-amber-400 animate-pop" />
-                ) : (
-                  <>
-                    <span className="text-xl font-black text-slate-800 leading-none">
-                      {todayProgress.questionsAnswered}
-                    </span>
-                    <span className="text-[11px] font-extrabold text-slate-400">
-                      /{profile.dailyGoalQuestions}
-                    </span>
-                  </>
-                )}
-              </div>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pb-10">
+      {/* LEFT PRIMARY COLUMN (7 cols) */}
+      <div className="lg:col-span-7 space-y-5">
+        {/* EDITORIAL DARK INK HERO CARD */}
+        <section className="rounded-2xl bg-[#181715] text-[#FAF8F4] p-6 sm:p-7 shadow-sm">
+          <div className="flex items-center justify-between gap-3 text-xs text-[#A39D91]">
+            <span className="uppercase tracking-[0.08em] font-semibold">
+              Meta diária
+            </span>
+            <span className="font-medium">
+              Nível {levelInfo.level} · {levelInfo.title}
+            </span>
+          </div>
+
+          <div className="mt-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-white leading-snug">
+                {todayProgress.goalCompleted
+                  ? 'Meta de hoje concluída.'
+                  : todayProgress.questionsAnswered === 0
+                  ? 'Prática do dia pronta.'
+                  : `Faltam ${remainingForGoal} questões hoje.`}
+              </h1>
+              <p className="text-sm text-[#A39D91] mt-1">
+                {activeStreak > 0
+                  ? `${activeStreak} ${
+                      activeStreak === 1 ? 'dia consecutivo' : 'dias consecutivos'
+                    } de prática registrada.`
+                  : 'Sessões curtas de 15 contas adaptadas ao seu tempo de resposta.'}
+              </p>
             </div>
 
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
-                <Award className="w-3.5 h-3.5" />
-                Nível {levelInfo.level} · {levelInfo.title}
-              </div>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-800 leading-tight">
-                {todayProgress.goalCompleted
-                  ? 'Meta diária concluída! 🎉'
-                  : todayProgress.questionsAnswered === 0
-                  ? 'Pronto para o treino de hoje?'
-                  : `Faltam só ${remainingForGoal} contas para a meta!`}
-              </h1>
-              <p className="text-sm font-bold text-slate-500">
-                {activeStreak > 0
-                  ? `Você está em uma ofensiva de ${activeStreak} ${
-                      activeStreak === 1 ? 'dia seguido' : 'dias seguidos'
-                    }!`
-                  : 'Complete uma sessão hoje para iniciar sua ofensiva diária.'}
-              </p>
+            <div className="font-math text-right shrink-0">
+              <span className="text-3xl sm:text-4xl font-bold text-white">
+                {todayProgress.questionsAnswered}
+              </span>
+              <span className="text-lg text-[#7A756B]">
+                /{profile.dailyGoalQuestions}
+              </span>
             </div>
           </div>
 
-          {/* Primary Smart Daily CTA */}
-          <div className="flex flex-col sm:flex-row md:flex-col gap-2.5 shrink-0">
+          {/* Architectural hairline progress bar */}
+          <div className="mt-5 h-2 rounded-full bg-[#2C2A26] overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all duration-500 ease-out"
+              style={{
+                width: `${goalPct}%`,
+                backgroundColor: todayProgress.goalCompleted ? '#1B8A5A' : '#E5532D',
+              }}
+            />
+          </div>
+
+          <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <button
               type="button"
               onClick={() => onStartPractice('smart_daily')}
-              className="w-full md:w-64 flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-[#58CC02] border-b-4 border-[#46A302] hover:brightness-105 active:border-b-0 active:translate-y-1 text-white font-black text-base tracking-wide uppercase transition-all shadow-xs"
+              className="btn-terracotta w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-semibold text-sm"
             >
-              <Play className="w-5 h-5 fill-white" />
-              Treino Diário
+              <span>Iniciar sessão diária</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
-            <span className="text-center text-xs font-bold text-slate-400">
-              15 questões · Repetição inteligente
+            <span className="text-xs text-[#8C867B] font-math">
+              15 questões · ~90s
             </span>
           </div>
-        </div>
 
-        {/* 7-Day Streak Strip */}
-        <div className="mt-6 pt-5 border-t-2 border-slate-100">
-          <div className="flex items-center justify-between mb-2.5">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
-              Últimos 7 dias
-            </span>
-            <span className="text-xs font-extrabold text-orange-600 flex items-center gap-1">
-              <Flame className="w-3.5 h-3.5 fill-orange-500 text-orange-500" />
-              Recorde: {profile.bestStreak} {profile.bestStreak === 1 ? 'dia' : 'dias'}
-            </span>
-          </div>
-          <div className="grid grid-cols-7 gap-1.5 sm:gap-2.5">
-            {last7Dates.map((dateKey) => {
-              const dayRecord = dailyHistory[dateKey];
-              const practiced = (dayRecord?.questionsAnswered ?? 0) > 0;
-              const goalHit = Boolean(dayRecord?.goalCompleted);
-              const isToday = dateKey === todayKey;
-              const dateObj = parseLocalDate(dateKey);
-              const label = WEEKDAY_SHORT[dateObj.getDay()];
+          {/* 7-Day Minimal Tracker */}
+          <div className="mt-7 pt-5 border-t border-[#2A2824]">
+            <div className="flex items-center justify-between text-[11px] text-[#8C867B] mb-3">
+              <span className="uppercase tracking-[0.08em] font-semibold">
+                Últimos 7 dias
+              </span>
+              <span className="font-math">
+                Recorde: {profile.bestStreak}d
+              </span>
+            </div>
 
-              return (
-                <div
-                  key={dateKey}
-                  className={`flex flex-col items-center py-2 px-1 rounded-2xl border-2 transition-all ${
-                    goalHit
-                      ? 'bg-amber-50 border-amber-300 text-amber-800'
-                      : practiced
-                      ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                      : isToday
-                      ? 'bg-slate-50 border-slate-300 border-dashed text-slate-700'
-                      : 'bg-slate-50/60 border-slate-100 text-slate-400'
-                  }`}
-                >
-                  <span className="text-[11px] font-extrabold uppercase">
-                    {isToday ? 'Hoje' : label}
-                  </span>
+            <div className="grid grid-cols-7 gap-2">
+              {last7Dates.map((dateKey) => {
+                const dayRecord = dailyHistory[dateKey];
+                const practiced = (dayRecord?.questionsAnswered ?? 0) > 0;
+                const goalHit = Boolean(dayRecord?.goalCompleted);
+                const isToday = dateKey === todayKey;
+                const dateObj = parseLocalDate(dateKey);
+                const label = WEEKDAY_SHORT[dateObj.getDay()];
+
+                return (
                   <div
-                    className={`mt-1.5 w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs ${
+                    key={dateKey}
+                    className={`rounded-xl py-2.5 px-1 flex flex-col items-center border transition-colors ${
                       goalHit
-                        ? 'bg-amber-400 text-white'
+                        ? 'bg-[#1B8A5A]/15 border-[#1B8A5A]/50 text-white'
                         : practiced
-                        ? 'bg-[#58CC02] text-white'
-                        : 'bg-slate-200/70 text-slate-400'
+                        ? 'bg-[#E5532D]/15 border-[#E5532D]/40 text-white'
+                        : isToday
+                        ? 'bg-[#22201D] border-[#3D3A34] text-[#E5E0D5]'
+                        : 'bg-[#1E1C19] border-transparent text-[#6E6960]'
                     }`}
                   >
-                    {goalHit ? (
-                      <Trophy className="w-4 h-4 fill-white" />
-                    ) : practiced ? (
-                      <Check className="w-4 h-4 stroke-[3]" />
-                    ) : (
-                      dateObj.getDate()
-                    )}
+                    <span className="text-[10px] font-semibold uppercase tracking-wider">
+                      {isToday ? 'Hoje' : label}
+                    </span>
+                    <div
+                      className={`mt-1.5 w-6 h-6 rounded-md flex items-center justify-center font-math text-xs font-semibold ${
+                        goalHit
+                          ? 'bg-[#1B8A5A] text-white'
+                          : practiced
+                          ? 'bg-[#E5532D] text-white'
+                          : 'text-current'
+                      }`}
+                    >
+                      {practiced ? (
+                        <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                      ) : (
+                        dateObj.getDate()
+                      )}
+                    </div>
                   </div>
-                  <span className="mt-1 text-[10px] font-bold">
-                    {dayRecord?.questionsAnswered
-                      ? `${dayRecord.questionsAnswered}q`
-                      : '—'}
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* TABLE SELECTOR CARD */}
+        <section className="surface-card rounded-2xl p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-[#181715] tracking-tight">
+                Tabuadas incluídas
+              </h2>
+              <p className="text-xs text-[#6B665C] mt-0.5">
+                Toque nos fatores que deseja praticar ou isolar
+              </p>
+            </div>
+
+            {/* 10 vs 12 Segmented Switch */}
+            <div className="inline-flex rounded-lg bg-[#F0ECE3] p-0.5 border border-[#E2DDD2]">
+              {([10, 12] as const).map((max) => (
+                <button
+                  key={max}
+                  type="button"
+                  onClick={() => {
+                    const filtered =
+                      max === 10
+                        ? profile.selectedTables.filter((n) => n <= 10)
+                        : profile.selectedTables;
+                    updatePreferences({
+                      maxMultiplier: max,
+                      selectedTables:
+                        filtered.length > 0 ? filtered : [2, 3, 4, 5, 6, 7, 8, 9, 10],
+                    });
+                  }}
+                  className={`font-math px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
+                    profile.maxMultiplier === max
+                      ? 'bg-white text-[#181715] shadow-2xs'
+                      : 'text-[#6B665C] hover:text-[#181715]'
+                  }`}
+                >
+                  1–{max}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Minimal Preset Filters */}
+          <div className="flex flex-wrap items-center gap-1.5 mt-4">
+            <button
+              type="button"
+              onClick={() => selectPreset(availableTables)}
+              className="px-2.5 py-1 rounded-md bg-[#F4F1EA] hover:bg-[#EAE5DC] text-xs font-medium text-[#181715] transition-colors"
+            >
+              Todas
+            </button>
+            <button
+              type="button"
+              onClick={() => selectPreset([2, 3, 4, 5])}
+              className="px-2.5 py-1 rounded-md bg-[#F4F1EA] hover:bg-[#EAE5DC] text-xs font-medium text-[#181715] transition-colors"
+            >
+              Base (2–5)
+            </button>
+            <button
+              type="button"
+              onClick={() => selectPreset([6, 7, 8, 9])}
+              className="px-2.5 py-1 rounded-md bg-[#F4F1EA] hover:bg-[#EAE5DC] text-xs font-medium text-[#181715] transition-colors"
+            >
+              Intermediárias (6–9)
+            </button>
+            {maxTableNum === 12 && (
+              <button
+                type="button"
+                onClick={() => selectPreset([7, 8, 9, 11, 12])}
+                className="px-2.5 py-1 rounded-md bg-[#F4F1EA] hover:bg-[#EAE5DC] text-xs font-medium text-[#181715] transition-colors"
+              >
+                Avançadas (7–12)
+              </button>
+            )}
+          </div>
+
+          {/* Tactile Keycap Number Tiles */}
+          <div className="grid grid-cols-5 sm:grid-cols-6 gap-2 mt-4">
+            {availableTables.map((num) => {
+              const selected = profile.selectedTables.includes(num);
+              const masteryPct = getTableMasteryPct(num);
+
+              return (
+                <button
+                  key={num}
+                  type="button"
+                  onClick={() => toggleTable(num)}
+                  className={`relative overflow-hidden rounded-xl py-3 px-2 flex flex-col items-center justify-center border transition-all ${
+                    selected
+                      ? 'bg-[#FAF8F4] border-[#181715] text-[#181715] shadow-[0_2px_0_#181715] active:translate-y-0.5 active:shadow-none'
+                      : 'bg-white border-[#E5E0D5] text-[#A8A296] hover:border-[#CEC7B8] hover:text-[#6B665C]'
+                  }`}
+                >
+                  <span className="font-math text-base sm:text-lg font-bold leading-none">
+                    ×{num}
                   </span>
-                </div>
+                  <span className="font-math text-[10px] mt-1.5 text-[#8C867B]">
+                    {masteryPct}%
+                  </span>
+                  {/* Bottom edge mastery bar */}
+                  <div className="absolute bottom-0 inset-x-0 h-1 bg-[#EAE5DC]">
+                    <div
+                      className="h-full bg-[#1B8A5A] transition-all"
+                      style={{ width: `${masteryPct}%` }}
+                    />
+                  </div>
+                </button>
               );
             })}
           </div>
-        </div>
-      </section>
 
-      {/* SPECIAL MODES GRID: 60s TIME ATTACK & WEAK SPOTS */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* 60s Time Attack Card */}
-        <div className="rounded-3xl bg-white border-2 border-slate-200 p-5 flex flex-col justify-between gap-4">
+          <div className="mt-5 pt-4 border-t border-[#ECE8DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span className="text-xs text-[#6B665C]">
+              Fatores ativos:{' '}
+              <strong className="font-math text-[#181715]">
+                {profile.selectedTables.length === maxTableNum
+                  ? `1 a ${maxTableNum}`
+                  : profile.selectedTables.join(', ')}
+              </strong>
+            </span>
+
+            <button
+              type="button"
+              onClick={() => onStartPractice('custom_tables', profile.selectedTables)}
+              className="btn-ink px-4 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2"
+            >
+              <span>Treinar seleção</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </section>
+      </div>
+
+      {/* RIGHT SECONDARY COLUMN (5 cols) */}
+      <div className="lg:col-span-5 space-y-5">
+        {/* 60-SECOND SPEED SPRINT CARD */}
+        <section className="surface-card rounded-2xl p-6 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <div className="w-11 h-11 rounded-2xl bg-amber-100 border-b-4 border-amber-200 text-amber-600 flex items-center justify-center">
-                <Timer className="w-6 h-6" />
-              </div>
-              <span className="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-extrabold">
-                Recorde: {profile.bestTimeAttackScore} acertos
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] uppercase tracking-[0.08em] font-semibold text-[#6B665C]">
+                Velocidade
+              </span>
+              <span className="font-math text-xs font-semibold px-2 py-0.5 rounded-md bg-[#F4F1EA] border border-[#E2DDD2] text-[#181715]">
+                01:00
               </span>
             </div>
-            <h2 className="text-lg font-black text-slate-800">
-              Contra o Relógio · 60s
+
+            <h2 className="text-lg font-bold text-[#181715] tracking-tight mt-2">
+              Contra o relógio
             </h2>
-            <p className="text-sm font-semibold text-slate-500 mt-1">
-              Responda o máximo de multiplicações que conseguir em 60 segundos e supere seu recorde!
+            <p className="text-xs sm:text-sm text-[#6B665C] mt-1 leading-relaxed">
+              Máximo de acertos em 60 segundos. No modo teclado, a resposta é validada no instante em que você completa o número correto.
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onStartPractice('time_attack_60s')}
-            className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#FFC800] border-b-4 border-[#E5B400] hover:brightness-105 active:border-b-0 active:translate-y-1 text-amber-950 font-black text-sm uppercase tracking-wide transition-all"
-          >
-            <Timer className="w-4 h-4" />
-            Desafio 60 Segundos
-          </button>
-        </div>
-
-        {/* Weak Spots / Smart Error Focus Card */}
-        <div className="rounded-3xl bg-white border-2 border-slate-200 p-5 flex flex-col justify-between gap-4">
-          <div>
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <div className="w-11 h-11 rounded-2xl bg-rose-100 border-b-4 border-rose-200 text-rose-600 flex items-center justify-center">
-                <AlertTriangle className="w-6 h-6" />
+          <div className="mt-6 pt-4 border-t border-[#ECE8DF] flex items-end justify-between gap-4">
+            <div>
+              <span className="text-[11px] text-[#8C867B] block">
+                Melhor marca
+              </span>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <span className="font-math text-2xl font-bold text-[#181715]">
+                  {profile.bestTimeAttackScore}
+                </span>
+                <span className="text-xs text-[#6B665C]">acertos / min</span>
               </div>
-              <span className="px-3 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-extrabold">
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onStartPractice('time_attack_60s')}
+              className="keycap px-4 py-2.5 rounded-xl text-xs font-semibold text-[#181715]"
+            >
+              Iniciar 60s
+            </button>
+          </div>
+        </section>
+
+        {/* SPACED REPETITION / WEAK SPOTS CARD */}
+        <section className="surface-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] uppercase tracking-[0.08em] font-semibold text-[#6B665C]">
+                Repetição espaçada
+              </span>
+              <span className="font-math text-xs text-[#6B665C]">
                 {weakestFacts.length > 0
-                  ? `${weakestFacts.length} em foco`
-                  : 'IA Adaptativa'}
+                  ? `${weakestFacts.length} em revisão`
+                  : 'Automático'}
               </span>
             </div>
-            <h2 className="text-lg font-black text-slate-800">
-              Foco nas Mais Difíceis
+
+            <h2 className="text-lg font-bold text-[#181715] tracking-tight mt-2">
+              Pontos de atenção
             </h2>
+
             {weakestFacts.length > 0 ? (
-              <div className="mt-2">
-                <p className="text-xs font-bold text-slate-400 mb-1.5">
-                  Contas que mais pedem reforço agora:
+              <div className="mt-3">
+                <p className="text-xs text-[#6B665C] mb-2.5">
+                  Contas com maior tempo de resposta ou erros recentes:
                 </p>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="grid grid-cols-2 gap-2">
                   {weakestFacts.map((f) => (
-                    <span
+                    <div
                       key={factKey(f.factorA, f.factorB)}
-                      className="px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-extrabold text-xs"
+                      className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#FAF8F4] border border-[#E5E0D5]"
                     >
-                      {f.factorA} × {f.factorB}
-                    </span>
+                      <span className="font-math text-sm font-bold text-[#181715]">
+                        {f.factorA} × {f.factorB}
+                      </span>
+                      <span className="font-math text-[11px] text-[#8C867B]">
+                        {(f.avgTimeMs / 1000).toFixed(1).replace('.', ',')}s
+                      </span>
+                    </div>
                   ))}
                 </div>
               </div>
             ) : (
-              <p className="text-sm font-semibold text-slate-500 mt-1">
-                Treino intensivo focado nas contas em que você mais erra ou demora para responder.
+              <p className="text-xs sm:text-sm text-[#6B665C] mt-1 leading-relaxed">
+                Conforme você completa sessões, o algoritmo identifica quais multiplicações exigem mais esforço e monta listas focadas nelas.
               </p>
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => onStartPractice('weak_spots')}
-            className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#FF4B4B] border-b-4 border-[#DF3636] hover:brightness-105 active:border-b-0 active:translate-y-1 text-white font-black text-sm uppercase tracking-wide transition-all"
-          >
-            <Sparkles className="w-4 h-4" />
-            Treinar Pontos Fracos
-          </button>
-        </div>
-      </section>
-
-      {/* TABLE SELECTOR CARD (1 to 10 or up to 12) */}
-      <section className="rounded-3xl bg-white border-2 border-slate-200 p-5 sm:p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-sky-100 border-b-4 border-sky-200 text-sky-600 flex items-center justify-center shrink-0">
-              <SlidersHorizontal className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-black text-slate-800">
-                Seleção de Tabuadas
-              </h2>
-              <p className="text-xs font-bold text-slate-500">
-                Escolha quais números incluir nos seus treinos ({profile.selectedTables.length} selecionadas)
-              </p>
-            </div>
-          </div>
-
-          {/* 10 vs 12 toggle */}
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start sm:self-auto">
-            {([10, 12] as const).map((max) => (
-              <button
-                key={max}
-                type="button"
-                onClick={() => {
-                  const filtered =
-                    max === 10
-                      ? profile.selectedTables.filter((n) => n <= 10)
-                      : profile.selectedTables;
-                  updatePreferences({
-                    maxMultiplier: max,
-                    selectedTables: filtered.length > 0 ? filtered : [2, 3, 4, 5, 6, 7, 8, 9, 10],
-                  });
-                }}
-                className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all ${
-                  profile.maxMultiplier === max
-                    ? 'bg-white text-slate-800 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-700'
-                }`}
-              >
-                Até ×{max}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Quick Presets */}
-        <div className="flex flex-wrap gap-2 mb-4">
-          <button
-            type="button"
-            onClick={() => selectPreset(availableTables)}
-            className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700 transition-colors"
-          >
-            Todas (1 a {maxTableNum})
-          </button>
-          <button
-            type="button"
-            onClick={() => selectPreset([2, 3, 4, 5])}
-            className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700 transition-colors"
-          >
-            Base (2 a 5)
-          </button>
-          <button
-            type="button"
-            onClick={() => selectPreset([6, 7, 8, 9])}
-            className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700 transition-colors"
-          >
-            Clássicas Difíceis (6 a 9)
-          </button>
-          {maxTableNum === 12 && (
+          <div className="mt-6 pt-4 border-t border-[#ECE8DF] flex justify-end">
             <button
               type="button"
-              onClick={() => selectPreset([7, 8, 9, 11, 12])}
-              className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700 transition-colors"
+              onClick={() => onStartPractice('weak_spots')}
+              className="keycap w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold text-[#181715]"
             >
-              Desafio Avançado (7, 8, 9, 11, 12)
+              Revisar pontos difíceis
             </button>
-          )}
-        </div>
-
-        {/* Number Tiles Grid */}
-        <div className="grid grid-cols-5 sm:grid-cols-6 gap-2.5 mb-5">
-          {availableTables.map((num) => {
-            const selected = profile.selectedTables.includes(num);
-            const masteryPct = getTableMasteryPct(num);
-
-            return (
-              <button
-                key={num}
-                type="button"
-                onClick={() => toggleTable(num)}
-                className={`relative flex flex-col items-center justify-center py-3 px-2 rounded-2xl border-2 border-b-4 font-black transition-all active:border-b-2 active:translate-y-0.5 ${
-                  selected
-                    ? 'bg-sky-50 border-[#1CB0F6] text-[#0B84C4]'
-                    : 'bg-white border-slate-200 text-slate-400 hover:border-slate-300'
-                }`}
-              >
-                <span className="text-lg sm:text-xl leading-none">×{num}</span>
-                <div className="w-full max-w-12 h-1.5 bg-slate-200/80 rounded-full overflow-hidden mt-2">
-                  <div
-                    className="h-full bg-[#58CC02] rounded-full transition-all"
-                    style={{ width: `${masteryPct}%` }}
-                  />
-                </div>
-                <span className="text-[10px] font-bold text-slate-400 mt-1">
-                  {masteryPct}%
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => onStartPractice('custom_tables', profile.selectedTables)}
-          className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#1CB0F6] border-b-4 border-[#1899D6] hover:brightness-105 active:border-b-0 active:translate-y-1 text-white font-black text-sm uppercase tracking-wide transition-all"
-        >
-          <Play className="w-4 h-4 fill-white" />
-          Praticar Tabuadas Selecionadas (
-          {profile.selectedTables.length === maxTableNum
-            ? `1 a ${maxTableNum}`
-            : profile.selectedTables.join(', ')}
-          )
-        </button>
-      </section>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

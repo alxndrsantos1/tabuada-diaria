@@ -45,10 +45,10 @@ function AppShell() {
   }
 
   return (
-    <div className="min-h-dvh bg-slate-50 flex flex-col">
-      <TopBar onOpenProfileTab={() => setActiveTab('history')} />
+    <div className="min-h-dvh bg-[#F4F1EA] flex flex-col">
+      <TopBar activeTab={activeTab} onSelectTab={setActiveTab} />
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 pt-6 pb-20">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 pb-20 sm:pb-10">
         {activeTab === 'train' && (
           <DashboardView onStartPractice={handleStartPractice} />
         )}

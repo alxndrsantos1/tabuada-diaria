@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Clock, Grid3x3, Lightbulb, Play, Star } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { factKey, getMentalMathHint } from '../lib/engine';
 import type { MasteryLevel, TrainingMode } from '../types/app';
@@ -10,32 +10,37 @@ interface MasteryMapViewProps {
 
 const LEVEL_META: Record<
   MasteryLevel,
-  { label: string; cellCls: string; badgeCls: string }
+  { label: string; cellCls: string; swatchCls: string; tagCls: string }
 > = {
   0: {
-    label: 'Não praticada',
-    cellCls: 'bg-slate-100 border-slate-200 text-slate-400 hover:bg-slate-200/70',
-    badgeCls: 'bg-slate-100 text-slate-600 border-slate-200',
+    label: 'Não vista',
+    cellCls: 'bg-[#F4F1EA] border-[#E6E1D6] text-[#9C968B] hover:border-[#CEC7B8]',
+    swatchCls: 'bg-[#E6E1D6]',
+    tagCls: 'bg-[#F4F1EA] text-[#6B665C] border-[#E2DDD2]',
   },
   1: {
-    label: 'Precisa treinar',
-    cellCls: 'bg-rose-100 border-rose-300 text-rose-800 hover:bg-rose-200/80',
-    badgeCls: 'bg-rose-100 text-rose-700 border-rose-200',
+    label: 'Reforçar',
+    cellCls: 'bg-[#FADCD4] border-[#F0B9AA] text-[#8F2815] hover:brightness-97',
+    swatchCls: 'bg-[#E5532D]',
+    tagCls: 'bg-[#FDF3F0] text-[#A13022] border-[#EABFB3]',
   },
   2: {
-    label: 'Aprendendo',
-    cellCls: 'bg-amber-100 border-amber-300 text-amber-900 hover:bg-amber-200/80',
-    badgeCls: 'bg-amber-100 text-amber-800 border-amber-200',
+    label: 'Em ajuste',
+    cellCls: 'bg-[#F9E8BE] border-[#EBD08B] text-[#7A5600] hover:brightness-97',
+    swatchCls: 'bg-[#E2A922]',
+    tagCls: 'bg-[#FBF5E6] text-[#7A5600] border-[#EBD08B]',
   },
   3: {
     label: 'Bom ritmo',
-    cellCls: 'bg-lime-200 border-lime-400 text-lime-950 hover:bg-lime-300/80',
-    badgeCls: 'bg-lime-100 text-lime-800 border-lime-300',
+    cellCls: 'bg-[#CBEAD9] border-[#A3D9BC] text-[#125B3A] hover:brightness-97',
+    swatchCls: 'bg-[#6CC496]',
+    tagCls: 'bg-[#EAF6F0] text-[#125B3A] border-[#B6E2CA]',
   },
   4: {
     label: 'Dominada',
-    cellCls: 'bg-[#58CC02] border-[#46A302] text-white hover:brightness-105',
-    badgeCls: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+    cellCls: 'bg-[#1B8A5A] border-[#157048] text-white hover:brightness-105',
+    swatchCls: 'bg-[#1B8A5A]',
+    tagCls: 'bg-[#1B8A5A] text-white border-[#157048]',
   },
 };
 
@@ -96,252 +101,251 @@ export function MasteryMapView({ onStartPractice }: MasteryMapViewProps) {
       : null;
 
   return (
-    <div className="space-y-6 pb-8">
-      {/* HEADER SUMMARY CARD */}
-      <section className="rounded-3xl bg-white border-2 border-slate-200 p-5 sm:p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-100 border-b-4 border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
-              <Grid3x3 className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-xl font-black text-slate-800">
-                Mapa de Domínio {gridSize}×{gridSize}
-              </h1>
-              <p className="text-xs sm:text-sm font-bold text-slate-500">
-                {statsSummary.counts[4]} de {statsSummary.totalCells} contas dominadas
-                {statsSummary.globalAvgMs > 0
-                  ? ` · Tempo médio geral: ${(statsSummary.globalAvgMs / 1000)
-                      .toFixed(1)
-                      .replace('.', ',')}s`
-                  : ''}
-              </p>
-            </div>
+    <div className="space-y-5 pb-10">
+      {/* EDITORIAL PAGE HEADER */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span className="text-[11px] uppercase tracking-[0.08em] font-semibold text-[#6B665C]">
+            Mapa de fluência
+          </span>
+          <h1 className="text-2xl font-bold text-[#181715] tracking-tight mt-0.5">
+            Tábua de Pitágoras
+          </h1>
+          <p className="text-xs sm:text-sm text-[#6B665C] mt-0.5">
+            <span className="font-math font-semibold text-[#181715]">
+              {statsSummary.counts[4]}
+            </span>{' '}
+            de{' '}
+            <span className="font-math font-semibold text-[#181715]">
+              {statsSummary.totalCells}
+            </span>{' '}
+            operações dominadas ({statsSummary.overallMasteryPct}%)
+            {statsSummary.globalAvgMs > 0
+              ? ` · ritmo médio ${(statsSummary.globalAvgMs / 1000)
+                  .toFixed(1)
+                  .replace('.', ',')}s`
+              : ''}
+          </p>
+        </div>
+
+        {/* Segmented Controls */}
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <div className="inline-flex rounded-lg bg-[#EAE5DC] p-0.5 border border-[#DDD7CA]">
+            <button
+              type="button"
+              onClick={() => setCellDisplay('product')}
+              className={`whitespace-nowrap px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+                cellDisplay === 'product'
+                  ? 'bg-white text-[#181715] shadow-2xs'
+                  : 'text-[#6B665C]'
+              }`}
+            >
+              Produtos
+            </button>
+            <button
+              type="button"
+              onClick={() => setCellDisplay('time')}
+              className={`whitespace-nowrap px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+                cellDisplay === 'time'
+                  ? 'bg-white text-[#181715] shadow-2xs'
+                  : 'text-[#6B665C]'
+              }`}
+            >
+              Tempo (s)
+            </button>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto">
-            {/* Display mode toggle */}
-            <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 shrink-0">
+          <div className="inline-flex rounded-lg bg-[#EAE5DC] p-0.5 border border-[#DDD7CA]">
+            {([10, 12] as const).map((sz) => (
               <button
+                key={sz}
                 type="button"
-                onClick={() => setCellDisplay('product')}
-                className={`whitespace-nowrap px-3 py-1 rounded-lg text-xs font-extrabold transition-all ${
-                  cellDisplay === 'product'
-                    ? 'bg-white text-slate-800 shadow-xs'
-                    : 'text-slate-500'
+                onClick={() => updatePreferences({ maxMultiplier: sz })}
+                className={`font-math whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
+                  gridSize === sz
+                    ? 'bg-white text-[#181715] shadow-2xs'
+                    : 'text-[#6B665C]'
                 }`}
               >
-                Resultados
+                {sz}×{sz}
               </button>
-              <button
-                type="button"
-                onClick={() => setCellDisplay('time')}
-                className={`whitespace-nowrap flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-extrabold transition-all ${
-                  cellDisplay === 'time'
-                    ? 'bg-white text-slate-800 shadow-xs'
-                    : 'text-slate-500'
-                }`}
-              >
-                <Clock className="w-3 h-3 shrink-0" />
-                Tempo (s)
-              </button>
-            </div>
+            ))}
+          </div>
+        </div>
+      </div>
 
-            {/* 10x10 vs 12x12 */}
-            <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 shrink-0">
-              {([10, 12] as const).map((sz) => (
-                <button
-                  key={sz}
-                  type="button"
-                  onClick={() => updatePreferences({ maxMultiplier: sz })}
-                  className={`whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all ${
-                    gridSize === sz
-                      ? 'bg-white text-slate-800 shadow-xs'
-                      : 'text-slate-500'
+      {/* 2-COLUMN SPLIT: MATRIX LEFT, LIVE INSPECTOR RIGHT */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* MATRIX CARD (8 cols) */}
+        <section className="lg:col-span-8 surface-card rounded-2xl p-4 sm:p-6 overflow-x-auto">
+          <div className="min-w-[330px]">
+            <div
+              className="grid gap-1"
+              style={{
+                gridTemplateColumns: `repeat(${gridSize + 1}, minmax(0, 1fr))`,
+              }}
+            >
+              {/* Top-left corner */}
+              <div className="aspect-square rounded-md bg-[#181715] text-[#FAF8F4] font-math font-bold text-xs flex items-center justify-center">
+                ×
+              </div>
+
+              {/* Column headers */}
+              {numbers.map((col) => (
+                <div
+                  key={`col-${col}`}
+                  className={`aspect-square rounded-md font-math font-bold text-xs flex items-center justify-center transition-colors ${
+                    selectedCell.b === col
+                      ? 'bg-[#181715] text-[#FAF8F4]'
+                      : 'bg-[#ECE8DF] text-[#6B665C]'
                   }`}
                 >
-                  {sz}×{sz}
-                </button>
+                  {col}
+                </div>
+              ))}
+
+              {/* Rows */}
+              {numbers.map((row) => (
+                <div key={`row-group-${row}`} className="contents">
+                  <div
+                    className={`aspect-square rounded-md font-math font-bold text-xs flex items-center justify-center transition-colors ${
+                      selectedCell.a === row
+                        ? 'bg-[#181715] text-[#FAF8F4]'
+                        : 'bg-[#ECE8DF] text-[#6B665C]'
+                    }`}
+                  >
+                    {row}
+                  </div>
+
+                  {numbers.map((col) => {
+                    const f = facts[factKey(row, col)];
+                    const lvl: MasteryLevel = f ? f.masteryLevel : 0;
+                    const isSelected =
+                      selectedCell.a === row && selectedCell.b === col;
+                    const timeLabel =
+                      f && f.attempts > 0
+                        ? `${(f.avgTimeMs / 1000).toFixed(1)}`
+                        : '·';
+
+                    return (
+                      <button
+                        key={`${row}x${col}`}
+                        type="button"
+                        onClick={() => setSelectedCell({ a: row, b: col })}
+                        title={`${row} × ${col} = ${row * col} (${LEVEL_META[lvl].label})`}
+                        className={`aspect-square rounded-md border font-math font-semibold text-[10px] sm:text-xs flex items-center justify-center transition-all ${
+                          LEVEL_META[lvl].cellCls
+                        } ${
+                          isSelected
+                            ? 'ring-2 ring-[#181715] ring-offset-1 z-10'
+                            : ''
+                        }`}
+                      >
+                        {cellDisplay === 'product' ? row * col : timeLabel}
+                      </button>
+                    );
+                  })}
+                </div>
               ))}
             </div>
           </div>
-        </div>
 
-        {/* Mastery Progress Bar */}
-        <div className="mt-5">
-          <div className="flex items-center justify-between text-xs font-extrabold mb-1.5">
-            <span className="text-slate-500">Domínio Total da Tabuada</span>
-            <span className="text-emerald-600">{statsSummary.overallMasteryPct}%</span>
-          </div>
-          <div className="h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-            <div
-              className="h-full bg-[#58CC02] rounded-full transition-all duration-500"
-              style={{ width: `${statsSummary.overallMasteryPct}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Legend */}
-        <div className="mt-4 flex flex-wrap gap-2 text-xs font-extrabold">
-          {([4, 3, 2, 1, 0] as MasteryLevel[]).map((lvl) => (
-            <div
-              key={lvl}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl border ${LEVEL_META[lvl].badgeCls}`}
-            >
-              <span>{LEVEL_META[lvl].label}:</span>
-              <span>{statsSummary.counts[lvl]}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* INTERACTIVE HEATMAP MATRIX */}
-      <section className="rounded-3xl bg-white border-2 border-slate-200 p-4 sm:p-6 overflow-x-auto">
-        <div className="min-w-[340px]">
-          <div
-            className="grid gap-1 sm:gap-1.5"
-            style={{
-              gridTemplateColumns: `repeat(${gridSize + 1}, minmax(0, 1fr))`,
-            }}
-          >
-            {/* Corner cell */}
-            <div className="aspect-square rounded-lg bg-slate-800 text-white font-black text-xs sm:text-sm flex items-center justify-center">
-              ×
-            </div>
-
-            {/* Top header row */}
-            {numbers.map((col) => (
-              <div
-                key={`col-${col}`}
-                className={`aspect-square rounded-lg font-black text-xs sm:text-sm flex items-center justify-center ${
-                  selectedCell.b === col
-                    ? 'bg-sky-600 text-white'
-                    : 'bg-slate-100 text-slate-600'
-                }`}
-              >
-                {col}
-              </div>
-            ))}
-
-            {/* Rows */}
-            {numbers.map((row) => (
-              <div key={`row-group-${row}`} className="contents">
-                {/* Row header */}
-                <div
-                  className={`aspect-square rounded-lg font-black text-xs sm:text-sm flex items-center justify-center ${
-                    selectedCell.a === row
-                      ? 'bg-sky-600 text-white'
-                      : 'bg-slate-100 text-slate-600'
-                  }`}
-                >
-                  {row}
-                </div>
-
-                {/* Cells */}
-                {numbers.map((col) => {
-                  const f = facts[factKey(row, col)];
-                  const lvl: MasteryLevel = f ? f.masteryLevel : 0;
-                  const isSelected =
-                    selectedCell.a === row && selectedCell.b === col;
-                  const timeLabel =
-                    f && f.attempts > 0
-                      ? `${(f.avgTimeMs / 1000).toFixed(1)}`
-                      : '—';
-
-                  return (
-                    <button
-                      key={`${row}x${col}`}
-                      type="button"
-                      onClick={() => setSelectedCell({ a: row, b: col })}
-                      title={`${row} × ${col} = ${row * col} (${LEVEL_META[lvl].label})`}
-                      className={`aspect-square rounded-lg border font-extrabold text-[10px] sm:text-xs flex items-center justify-center tabular-nums transition-all ${
-                        LEVEL_META[lvl].cellCls
-                      } ${
-                        isSelected
-                          ? 'ring-2 ring-sky-500 ring-offset-1 scale-105 z-10'
-                          : ''
-                      }`}
-                    >
-                      {cellDisplay === 'product' ? row * col : timeLabel}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        </div>
-        <p className="text-[11px] font-bold text-slate-400 mt-3 text-center">
-          Toque em qualquer célula da matriz para inspecionar seu tempo médio, precisão e dica mental.
-        </p>
-      </section>
-
-      {/* SELECTED CELL INSPECTOR CARD */}
-      <section className="rounded-3xl bg-white border-2 border-slate-200 p-5 sm:p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <span className="text-2xl sm:text-3xl font-black text-slate-800">
-                {selectedCell.a} × {selectedCell.b} ={' '}
-                <span className="text-[#58CC02]">
-                  {selectedCell.a * selectedCell.b}
-                </span>
-              </span>
-              <span
-                className={`px-2.5 py-1 rounded-xl border text-xs font-extrabold flex items-center gap-1 ${LEVEL_META[selectedLevel].badgeCls}`}
-              >
-                {selectedLevel === 4 && <Star className="w-3.5 h-3.5 fill-current" />}
-                {LEVEL_META[selectedLevel].label}
-              </span>
-            </div>
-
-            {selectedFact && selectedFact.attempts > 0 ? (
-              <div className="flex flex-wrap gap-4 mt-3 text-xs sm:text-sm font-bold text-slate-600">
-                <span>
-                  Precisão:{' '}
-                  <strong className="text-slate-800">{selectedAccuracy}%</strong> (
-                  {selectedFact.correctCount}/{selectedFact.attempts})
-                </span>
-                <span>
-                  Tempo médio:{' '}
-                  <strong className="text-slate-800">
-                    {(selectedFact.avgTimeMs / 1000).toFixed(2).replace('.', ',')}s
-                  </strong>
-                </span>
-                {selectedFact.bestTimeMs != null && (
-                  <span>
-                    Melhor tempo:{' '}
-                    <strong className="text-emerald-600">
-                      {(selectedFact.bestTimeMs / 1000).toFixed(2).replace('.', ',')}s
-                    </strong>
+          {/* Minimal Legend Strip */}
+          <div className="mt-5 pt-4 border-t border-[#ECE8DF] flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B665C]">
+            <div className="flex flex-wrap items-center gap-3">
+              {([0, 1, 2, 3, 4] as MasteryLevel[]).map((lvl) => (
+                <div key={lvl} className="flex items-center gap-1.5">
+                  <span
+                    className={`w-2.5 h-2.5 rounded-xs ${LEVEL_META[lvl].swatchCls}`}
+                  />
+                  <span>{LEVEL_META[lvl].label}</span>
+                  <span className="font-math font-semibold text-[#181715]">
+                    {statsSummary.counts[lvl]}
                   </span>
-                )}
-                <span>
-                  Sequência atual:{' '}
-                  <strong className="text-slate-800">{selectedFact.streak}</strong>
-                </span>
-              </div>
-            ) : (
-              <p className="text-sm font-semibold text-slate-500 mt-2">
-                Você ainda não respondeu esta multiplicação nos treinos.
-              </p>
-            )}
-
-            <div className="mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm font-bold text-amber-900 flex items-start gap-2">
-              <Lightbulb className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-              <span>{getMentalMathHint(selectedCell.a, selectedCell.b)}</span>
+                </div>
+              ))}
             </div>
+          </div>
+        </section>
+
+        {/* STICKY INSPECTOR PANEL (4 cols) */}
+        <aside className="lg:col-span-4 lg:sticky lg:top-20 surface-card rounded-2xl p-6">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] uppercase tracking-[0.08em] font-semibold text-[#8C867B]">
+              Inspeção
+            </span>
+            <span
+              className={`px-2 py-0.5 rounded-md border text-[11px] font-semibold ${LEVEL_META[selectedLevel].tagCls}`}
+            >
+              {LEVEL_META[selectedLevel].label}
+            </span>
+          </div>
+
+          <div className="font-math text-3xl font-bold text-[#181715] mt-3">
+            {selectedCell.a} × {selectedCell.b} ={' '}
+            <span className="text-[#1B8A5A]">
+              {selectedCell.a * selectedCell.b}
+            </span>
+          </div>
+
+          {selectedFact && selectedFact.attempts > 0 ? (
+            <dl className="mt-5 divide-y divide-[#ECE8DF] border-y border-[#ECE8DF] text-xs">
+              <div className="py-2.5 flex justify-between">
+                <dt className="text-[#6B665C]">Precisão</dt>
+                <dd className="font-math font-semibold text-[#181715]">
+                  {selectedAccuracy}% ({selectedFact.correctCount}/
+                  {selectedFact.attempts})
+                </dd>
+              </div>
+              <div className="py-2.5 flex justify-between">
+                <dt className="text-[#6B665C]">Tempo médio</dt>
+                <dd className="font-math font-semibold text-[#181715]">
+                  {(selectedFact.avgTimeMs / 1000).toFixed(2).replace('.', ',')}s
+                </dd>
+              </div>
+              {selectedFact.bestTimeMs != null && (
+                <div className="py-2.5 flex justify-between">
+                  <dt className="text-[#6B665C]">Melhor tempo</dt>
+                  <dd className="font-math font-semibold text-[#1B8A5A]">
+                    {(selectedFact.bestTimeMs / 1000)
+                      .toFixed(2)
+                      .replace('.', ',')}
+                    s
+                  </dd>
+                </div>
+              )}
+              <div className="py-2.5 flex justify-between">
+                <dt className="text-[#6B665C]">Acertos seguidos</dt>
+                <dd className="font-math font-semibold text-[#181715]">
+                  {selectedFact.streak}
+                </dd>
+              </div>
+            </dl>
+          ) : (
+            <p className="text-xs text-[#6B665C] mt-4 py-3 border-y border-[#ECE8DF]">
+              Operação ainda não praticada nas suas sessões.
+            </p>
+          )}
+
+          <div className="mt-4">
+            <span className="text-[11px] uppercase tracking-[0.08em] font-semibold text-[#8C867B] block mb-1.5">
+              Atalho mental
+            </span>
+            <p className="text-xs text-[#181715] leading-relaxed border-l-2 border-[#181715] pl-3 py-0.5">
+              {getMentalMathHint(selectedCell.a, selectedCell.b)}
+            </p>
           </div>
 
           <button
             type="button"
             onClick={() => onStartPractice('custom_tables', [selectedCell.a])}
-            className="shrink-0 flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#1CB0F6] border-b-4 border-[#1899D6] hover:brightness-105 active:border-b-0 active:translate-y-1 text-white font-black text-xs sm:text-sm uppercase tracking-wide transition-all"
+            className="btn-ink w-full mt-6 py-2.5 px-4 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2"
           >
-            <Play className="w-4 h-4 fill-white" />
-            Treinar Tabuada do {selectedCell.a}
+            <span>Praticar tabuada do {selectedCell.a}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </button>
-        </div>
-      </section>
+        </aside>
+      </div>
     </div>
   );
 }
